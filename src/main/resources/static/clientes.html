@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Renta de vehículos</title>
+</head>
+<body>
+
+    <h2>Seleccionar cliente</h2>
+
+    <select id="listaClientes">
+        <option value="">Selecciona un cliente</option>
+    </select>
+
+    <div id="datosCliente"></div>
+
+    <h2>Seleccionar tipo de vehículo</h2>
+
+    <select id="tipoVehiculo">
+        <option value="">Selecciona un tipo de vehículo</option>
+    </select>
+
+    <script>
+
+    // CARGAR CLIENTES
+    async function cargarClientes() {
+
+    try {
+
+        const respuesta = await fetch('/api/clientes/lista');
+
+        console.log("Estado de clientes:", respuesta.status);
+
+        if (!respuesta.ok) {
+            throw new Error("Error HTTP: " + respuesta.status);
+        }
+
+        const clientes = await respuesta.json();
+
+        console.log("Clientes recibidos:", clientes);
+
+        const lista = document.getElementById('listaClientes');
+
+        lista.innerHTML = '<option value="">Selecciona un cliente</option>';
+
+        if (!Array.isArray(clientes) || clientes.length === 0) {
+            console.log("No hay clientes disponibles");
+            return;
+        }
+
+        clientes.forEach(cliente => {
+
+            const opcion = document.createElement('option');
+
+            opcion.value = cliente.idCliente;
+
+            opcion.textContent = cliente.nombre + " " + cliente.apellido;
+
+            lista.appendChild(opcion);
+
+        });
+
+    } catch (error) {
+
+        console.error("Error al cargar clientes:", error);
+
+    }
+}
+    // CARGAR TIPOS DE VEHICULOS
+    async function cargarTiposVehiculo() {
+
+        try {
+
+            const respuesta = await fetch('/tipos-vehiculo');
+            console.log("Estado:", respuesta.status);
+            const tipos = await respuesta.json();
+            console.log("Tipos recibidos:", tipos)
+            const lista = document.getElementById('tipoVehiculo');
+
+            tipos.forEach(tipo => {
+
+                const opcion = document.createElement('option');
+
+                opcion.value = tipo.id_tipoVeh;
+                opcion.textContent = tipo.nombre_tipo;
+
+                lista.appendChild(opcion);
+
+            });
+
+        } catch (error) {
+
+            console.error("Error al cargar tipos de vehículos:", error);
+
+        }
+    }
+
+    // CARGAR AMBAS LISTAS
+    document.addEventListener('DOMContentLoaded', () => {
+        cargarClientes();
+        cargarTiposVehiculo();
+    });
+
+    // MOSTRAR DATOS DEL CLIENTE SELECCIONADO
+    const lista = document.getElementById('listaClientes');
+    const contenedor = document.getElementById('datosCliente');
+
+    lista.addEventListener('change', async () => {
+
+        const id = lista.value;
+
+        if (!id) {
+            contenedor.innerHTML = '';
+            return;
+        }
+
+        const respuesta = await fetch('/api/clientes/' + id);
+
+        const cliente = await respuesta.json();
+
+        contenedor.innerHTML = `
+            <h3>Datos del cliente</h3>
+            <p>Nombre: ${cliente.nombre} ${cliente.apellido}</p>
+            <p>Teléfono: ${cliente.telefono}</p>
+            <p>Dirección: ${cliente.direccion}</p>
+        `;
+    });
+
+    </script>
+
+</body>
+</html> 
